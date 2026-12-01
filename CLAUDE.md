@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Talend component tScheduleInput: produces time-series records from 6-part cron expressions.
+Talend component tScheduleInput: produces time-series records from a Talend Management Console (TMC) schedule trigger given as JSON (`TMCScheduleHelper`, `TMCExpression`). Cron expressions are handled by the separate component tCronInput.
 User-facing behaviour and parameters are described in `README.md` and the manuals in `doc/`.
 
 ## Build
@@ -13,7 +13,6 @@ mvn test -Dtest=SomeTest#someMethod   # single test class or method
 ```
 
 Java 8; `cimt-talendcomp-maven-plugin` 5.0: the components are assembled in the phase `install`, `mvn package` only builds the jar. `custom_component_folder` is defined in `~/.m2/settings.xml`.
-Known issue: the parameter `SCHEDULE_TYPE` is not evaluated in the javajet yet; the component always uses the cron expression (`de.jlo.talendcomp.schedule.CronHelper`, Quartz syntax with a seconds field). `TMCScheduleHelper` (TMC schedule JSON) exists in the library but is not wired to the component.
 
 ## Structure
 

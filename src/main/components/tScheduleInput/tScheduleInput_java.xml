@@ -20,16 +20,11 @@
     <CONNECTOR CTYPE="RUN_IF"/> 
   </CONNECTORS>  
   <PARAMETERS>
-	<PARAMETER NAME="SCHEDULE_TYPE" FIELD="CLOSED_LIST" NUM_ROW="30" GROUP="CONNECTION" >
-   		<ITEMS DEFAULT="CRON">
-       		<ITEM NAME="CRON" VALUE="CRON" />
-       		<ITEM NAME="TMC" VALUE="TMC" />
-       	</ITEMS>
-   	</PARAMETER>
-    <PARAMETER NAME="CRON_EXPRESSION" FIELD="TEXT" NUM_ROW="10" REQUIRED="true" SHOW_IF="SCHEDULE_TYPE == 'CRON'"> 
-      <DEFAULT>"0 0 * * * ?"</DEFAULT> 
+    <!-- one trigger of a Talend Management Console schedule as JSON, e.g. {"type":"DAILY","interval":1,"startDate":"2023-07-18","timeZone":"Europe/Berlin","atTimes":{"type":"AT_TIME","time":"06:00"}} -->
+    <PARAMETER NAME="TMC_SCHEDULE" FIELD="TEXT" NUM_ROW="10" REQUIRED="true"> 
+      <DEFAULT/> 
     </PARAMETER>  
-    <PARAMETER NAME="START_TIMESTAMP" FIELD="TEXT" NUM_ROW="15" SHOW_IF="SCHEDULE_TYPE == 'CRON'"> 
+    <PARAMETER NAME="START_TIMESTAMP" FIELD="TEXT" NUM_ROW="15"> 
       <DEFAULT/> 
     </PARAMETER>  
     <PARAMETER FIELD="TEXT" NAME="LOCALE" NUM_ROW="20"/>  

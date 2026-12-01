@@ -28,9 +28,9 @@
 	    outgoingConnName = outConn.getName();
 	}
 %>
-	de.jlo.talendcomp.cron.CronHelper <%=cid%> = null;
+	de.jlo.talendcomp.schedule.CronHelper <%=cid%> = null;
 	try {
-		<%=cid%> = new de.jlo.talendcomp.cron.CronHelper(<%=cron%>);
+		<%=cid%> = new de.jlo.talendcomp.schedule.CronHelper(<%=cron%>);
    	<%=cid%>.setLocale(<%=locale%>);
 <%  if (startDate != null && startDate.isEmpty() == false) { %>
 		<%=cid%>.setRangeStartDate(<%=startDate%>);

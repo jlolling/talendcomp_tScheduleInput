@@ -13,7 +13,7 @@
     CodeGeneratorArgument codeGenArgument = (CodeGeneratorArgument) argument;
     INode node = (INode) codeGenArgument.getArgument();
     String cid = node.getUniqueName();
- 	 String cron = ElementParameterParser.getValue(node, "__CRON_EXPRESSION__");
+	String tmcSchedule = ElementParameterParser.getValue(node, "__TMC_SCHEDULE__");
 	String locale = ElementParameterParser.getValue(node, "__LOCALE__");
     if (locale == null || locale.trim().isEmpty()) {
    		locale = "null";
@@ -28,9 +28,9 @@
 	    outgoingConnName = outConn.getName();
 	}
 %>
-	de.jlo.talendcomp.schedule.CronHelper <%=cid%> = null;
+	de.jlo.talendcomp.schedule.TMCScheduleHelper <%=cid%> = null;
 	try {
-		<%=cid%> = new de.jlo.talendcomp.schedule.CronHelper(<%=cron%>);
+		<%=cid%> = new de.jlo.talendcomp.schedule.TMCScheduleHelper(<%=tmcSchedule%>);
    	<%=cid%>.setLocale(<%=locale%>);
 <%  if (startDate != null && startDate.isEmpty() == false) { %>
 		<%=cid%>.setRangeStartDate(<%=startDate%>);

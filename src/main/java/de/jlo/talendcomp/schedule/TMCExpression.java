@@ -81,8 +81,8 @@ public class TMCExpression {
 		if (listWeekDayIndex.size() == 0) {
 			throw new Exception("days attribute is empty. ASt least one week day is needed");
 		}
-		// now sort the list according the week days
-		Collections.sort(listWeekDayIndex);
+		// now sort the list according the week days, the week starts with Monday (like in the TMC)
+		listWeekDayIndex.sort((d1, d2) -> Integer.compare(weekDayPosition(d1), weekDayPosition(d2)));
 	}
 	
 	private void configureDayIndexForMonth() throws Exception {
@@ -200,6 +200,29 @@ public class TMCExpression {
 		return nextTime;
 	}
 	
+	/**
+	 * @return the first time of the list which is equal or after the given time, or null if there is none
+	 */
+	private Time getTimeAtOrAfter(int hour, int minute) {
+		if (listTimes.size() == 0) {
+			throw new IllegalStateException("List of times is empty");
+		}
+		for (Time t : listTimes) {
+			if (t.hour > hour || (t.hour == hour && t.minute >= minute)) {
+				return t;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * @param calendarWeekDay week day as Calendar.DAY_OF_WEEK (Sunday = 1)
+	 * @return the position within the week starting with Monday (Monday = 0, Sunday = 6)
+	 */
+	private static int weekDayPosition(int calendarWeekDay) {
+		return (calendarWeekDay + 5) % 7;
+	}
+
 	public int getNextWeekDay(int currentWeekDay) {
 		int result = 0;
 		for (int d : listWeekDayIndex) {
@@ -345,66 +368,56 @@ public class TMCExpression {
         hour = cl.get(Calendar.HOUR_OF_DAY);
         minute = cl.get(Calendar.MINUTE);
         if (type.equals("DAILY")) {
-        	// check time list
-        	Time now = new Time();
-        	now.hour = hour;
-        	now.minute = minute;
-        	Time next = getNextTime(hour, minute);
-        	if (next.compareTo(now) < 0) {
-        		// if there is an overrun add interval days
+        	Time next = getTimeAtOrAfter(hour, minute);
+        	if (next == null) {
+        		// no time left at this day: take the first time of the next day according to the interval
             	cl.add(Calendar.DAY_OF_YEAR, getInterval());
+            	next = listTimes.get(0);
         	}
         	cl.set(Calendar.HOUR_OF_DAY, next.hour);
         	cl.set(Calendar.MINUTE, next.minute);
         } else if (type.equals("WEEKLY")) {
-        	// check if we are at the right week day
-        	// check time list
-        	Time now = new Time();
-        	now.hour = hour;
-        	now.minute = minute;
+        	int currentPos = weekDayPosition(cl.get(Calendar.DAY_OF_WEEK));
         	Time next = null;
-            int currentWeekDay = cl.get(Calendar.DAY_OF_WEEK);
-    		int nextWeekDay = getNextWeekDay(currentWeekDay);
-    		if (nextWeekDay == listWeekDayIndex.get(0)) {
-        		// check if we found the first entry of the week day list
-            	cl.set(Calendar.DAY_OF_WEEK, nextWeekDay);
-            	cl.add(Calendar.WEEK_OF_YEAR, getInterval());
-            	next = listTimes.get(0); // we have to set the first time for the first day
-    		} else {
-    			next = getNextTime(hour, minute);
-        		if (next.compareTo(now) < 0) {
-            		// if there is an overrun the time switch to next week day
-                	cl.set(Calendar.DAY_OF_WEEK, nextWeekDay);
-                	if (nextWeekDay < currentWeekDay) {
-                		// overrun of week day, switch to next week
-                		cl.add(Calendar.WEEK_OF_YEAR, getInterval());
-                	}
-            	}
-    		}
+        	if (listWeekDayIndex.contains(cl.get(Calendar.DAY_OF_WEEK))) {
+        		// a time left at this day?
+        		next = getTimeAtOrAfter(hour, minute);
+        	}
+        	if (next == null) {
+        		next = listTimes.get(0);
+        		Integer nextPos = null;
+        		for (int d : listWeekDayIndex) {
+        			if (weekDayPosition(d) > currentPos) {
+        				nextPos = weekDayPosition(d);
+        				break;
+        			}
+        		}
+        		if (nextPos != null) {
+        			// a later day in the same week
+        			cl.add(Calendar.DAY_OF_YEAR, nextPos - currentPos);
+        		} else {
+        			// overrun of the week: first day of the week according to the interval
+        			int firstPos = weekDayPosition(listWeekDayIndex.get(0));
+        			cl.add(Calendar.DAY_OF_YEAR, (7 - currentPos) + firstPos + 7 * (getInterval() - 1));
+        		}
+        	}
         	cl.set(Calendar.HOUR_OF_DAY, next.hour);
         	cl.set(Calendar.MINUTE, next.minute);
         } else if (type.equals("MONTHLY")) {
-        	// check time list
-        	Time now = new Time();
-        	now.hour = hour;
-        	now.minute = minute;
         	Time next = null;
         	int currentDayOfMonth = cl.get(Calendar.DAY_OF_MONTH);
-        	if (currentDayOfMonth < dayOfMonth) {
-            	cl.set(Calendar.DAY_OF_MONTH, dayOfMonth);
-            	next = listTimes.get(0);
-        	} else if (currentDayOfMonth > dayOfMonth) {
-            	cl.set(Calendar.DAY_OF_MONTH, dayOfMonth);
-            	cl.add(Calendar.MONTH, getInterval());
-            	next = listTimes.get(0);
-        	} else {
-        		// we are at the right day but over the time
-        		next = getNextTime(hour, minute); // get the next time
-            	if (next.compareTo(now) < 0) {
-            		// if there is an overrun add interval days
-                	cl.set(Calendar.DAY_OF_MONTH, dayOfMonth);
-                	cl.add(Calendar.MONTH, getInterval());
-            	}
+        	if (currentDayOfMonth == dayOfMonth) {
+        		// a time left at this day?
+        		next = getTimeAtOrAfter(hour, minute);
+        	}
+        	if (next == null) {
+        		next = listTimes.get(0);
+        		if (currentDayOfMonth >= dayOfMonth) {
+        			// the day is over in this month: switch to the month according to the interval
+        			cl.set(Calendar.DAY_OF_MONTH, 1);
+        			cl.add(Calendar.MONTH, getInterval());
+        		}
+        		cl.set(Calendar.DAY_OF_MONTH, dayOfMonth);
         	}
         	cl.set(Calendar.HOUR_OF_DAY, next.hour);
         	cl.set(Calendar.MINUTE, next.minute);

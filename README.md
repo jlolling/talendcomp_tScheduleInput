@@ -20,3 +20,6 @@ Supported are the types `DAILY`, `WEEKLY` (`atDays.days`, the week starts with M
 The component creates one record per start time between **Start Timestamp** (default: now) and **End Timestamp** (default: now), limited by **Max Entries**.
 Each record contains the previous and the next start time and the parts of the next start time (minute, hour, day of month, month, day of week, year).
 For cron expressions use the component tCronInput.
+
+## Compatibility
+The component works with Talend Studio and with [Talaxie](https://talaxie.github.io/) ([talaxie.deilink.fr](https://talaxie.deilink.fr)), the open source alternative to Talend Studio.
